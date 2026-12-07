@@ -1,3 +1,7 @@
+1.20-5.0.9:
+- Fixed pasted XNet connectors ignoring their Enable on color settings
+- Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode
+
 1.20-5.0.8:
 - Fixed a multiplayer bug that let clients add items to tablets without owning them
 

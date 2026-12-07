@@ -4,11 +4,13 @@ import mcjty.lib.McJtyLib;
 import mcjty.lib.setup.DefaultModSetup;
 import mcjty.rftoolsbase.api.infoscreen.CapabilityInformationScreenInfo;
 import mcjty.rftoolsbase.api.machineinfo.CapabilityMachineInformation;
+import mcjty.rftoolsbase.commands.ModCommands;
 import mcjty.rftoolsbase.modules.hud.Hud;
 import mcjty.rftoolsbase.tools.TickOrderHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
@@ -24,6 +26,7 @@ public class ModSetup extends DefaultModSetup {
         });
 
         RFToolsBaseMessages.registerMessages();
+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> ModCommands.register(event.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent event) -> {
             if (!event.level.isClientSide) {
                 TickOrderHandler.postWorldTick(event.level.dimension());
