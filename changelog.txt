@@ -1,3 +1,7 @@
+1.21-6.0.14:
+- Fixed pasted XNet connectors ignoring their Enable on color settings
+- Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode
+
 1.21-6.0.13:
 - Fixed the Workbench rejecting standard 3x3 Crafting Cards with empty padding slots.
 
