@@ -2,11 +2,13 @@ package mcjty.rftoolsbase.setup;
 
 import mcjty.lib.McJtyLib;
 import mcjty.lib.setup.DefaultModSetup;
+import mcjty.rftoolsbase.commands.ModCommands;
 import mcjty.rftoolsbase.modules.hud.Hud;
 import mcjty.rftoolsbase.tools.TickOrderHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 public class ModSetup extends DefaultModSetup {
@@ -20,6 +22,7 @@ public class ModSetup extends DefaultModSetup {
             McJtyLib.registerListCommandInfo(Hud.COMMAND_GETHUDLOG, String.class, buf -> buf.readUtf(32767), FriendlyByteBuf::writeUtf);
         });
 
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> ModCommands.register(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (!event.getLevel().isClientSide()) {
                 TickOrderHandler.postWorldTick(event.getLevel().dimension());
