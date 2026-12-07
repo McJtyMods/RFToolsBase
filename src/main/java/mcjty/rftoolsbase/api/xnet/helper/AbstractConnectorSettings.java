@@ -207,6 +207,7 @@ public abstract class AbstractConnectorSettings implements IConnectorSettings {
         Color color3 = getEnumSafe(object, "color3", BaseStringTranslators::getColor);
         Direction facingOverride = getEnumSafe(object, "facingoverride", s -> Direction.byName(s.toLowerCase()));
         settings = new BaseSettings(rsMode, color0, color1, color2, color3, facingOverride);
+        calculateColorsMask();
     }
 
     @Override

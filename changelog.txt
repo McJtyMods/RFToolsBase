@@ -1,3 +1,7 @@
+26.3-9.0.4:
+- Fixed pasted XNet connectors ignoring their Enable on color settings
+- Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode
+
 26.3-9.0.3:
 - Fixed a multiplayer bug that let clients add items to tablets without owning them
 - Fixed a crash when opening the tablet menu

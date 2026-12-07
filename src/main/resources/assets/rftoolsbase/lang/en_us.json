@@ -69,5 +69,9 @@
     "message.rftoolsbase.smartwrench_select.info1": "Mode: ",
     "message.rftoolsbase.smartwrench_select.info2": "Block: ",
 
+    "command.rftoolsbase.infuse.creative_required": "You must be in Creative mode to use this command.",
+    "command.rftoolsbase.infuse.no_target": "Look at an infusable machine within reach.",
+    "command.rftoolsbase.infuse.success": "%s is now fully infused.",
+
     "message.rftoolsbase.security_manager": "@aContents: %s stacks\n@fThis block manages your security cards"
 }
