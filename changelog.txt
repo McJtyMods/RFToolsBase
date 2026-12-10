@@ -1,3 +1,6 @@
+26.3-9.0.5-fabric:
+- Added Reliable Recipe Viewer recipe copying to Crafting Cards
+
 26.3-9.0.4-fabric:
 - Fixed pasted XNet connectors ignoring their Enable on color settings
 - Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode
