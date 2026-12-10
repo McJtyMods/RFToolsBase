@@ -53,8 +53,9 @@ dependencies {
     config()
     energy()
     jei()
+    rrv()
     top()
-    mcjtylib()
+    mcjtylib(mcjtylib_rrv_version)
 }
 
 modpublisher(['the-one-probe'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], ['the-one-probe'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], [])

@@ -10,6 +10,7 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
+    "rrv_client": ["mcjty.rftoolsbase.compat.rrv.RFToolsBaseRrvPlugin"],
     "main": [
       "mcjty.rftoolsbase.RFToolsBase"
     ],
@@ -26,11 +27,12 @@
     "java": ">=25",
     "fabric-api": ">=0.155.2+26.2",
     "forgeconfigapiport": ">=26.2.1",
-    "mcjtylib": ">=26.2-10.0.1-fabric"
+    "mcjtylib": ">=26.2-10.0.6-fabric"
   },
   "suggests": {
     "theoneprobe": "*",
-    "jei": "*"
+    "jei": "*",
+    "rrv": ">=9.0.3 <10.0.0"
   },
   "accessWidener": "rftoolsbase.accesswidener"
 }
