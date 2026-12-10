@@ -2,6 +2,10 @@
 
 Base mod for RFTools and McJty tech mods.
 
+Install Patchouli 26.1-94 and McJtyLib 26.1.2-10.0.6-fabric or newer to open
+the Technology Guide. It also shows pages from the installed RFTools add-ons,
+XNet and Deep Resonance.
+
 The `26.1.2_fabric` branch targets Minecraft 26.1.2 with Fabric, Java 25, Gradle 9.5.1 and Fabric Loom 1.17.17. It ports the 26.1.2 NeoForge implementation using native Fabric entrypoints, lookups, attachments, menus, networking and transactional transfer APIs. Config files use Forge Config API Port.
 
 Build with `./gradlew build`, or run `./gradlew :RFToolsBase:build` from the sibling `../Multi_fabric` workspace. Development runs use `:workspace:runClient` and `:workspace:runServer`; resource generation uses `:RFToolsBase:runDatagen`.

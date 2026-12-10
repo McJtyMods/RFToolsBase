@@ -1,3 +1,6 @@
+26.1.2-7.0.5-fabric:
+- The Technology Guide and machine help now open with Patchouli and McJtyLib 10.0.6 or newer.
+
 26.1.2-7.0.4-fabric:
 - Fixed pasted XNet connectors ignoring their Enable on color settings
 - Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode

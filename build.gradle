@@ -53,9 +53,10 @@ dependencies {
     jei()
     top()
     mcjtylib()
+    patchouliRuntime()
 }
 
-modpublisher(['the-one-probe'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], ['the-one-probe'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], [])
+modpublisher(['the-one-probe', 'patchouli-fabric'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], ['the-one-probe', 'patchouli'], ['mcjtylib', 'fabric-api', 'forge-config-api-port'], [])
 
 task apiJar(type: Jar) {
     archiveClassifier = "api"

@@ -30,7 +30,8 @@
   },
   "suggests": {
     "theoneprobe": "*",
-    "jei": "*"
+    "jei": "*",
+    "patchouli": "*"
   },
   "accessWidener": "rftoolsbase.accesswidener"
 }
