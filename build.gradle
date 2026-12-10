@@ -51,8 +51,9 @@ dependencies {
     config()
     energy()
     jei()
+    rrv()
     top()
-    mcjtylib()
+    mcjtylib(mcjtylib_rrv_version)
     patchouliRuntime()
 }
 

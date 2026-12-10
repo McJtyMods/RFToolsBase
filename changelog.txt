@@ -1,4 +1,5 @@
 26.1.2-7.0.5-fabric:
+- Added Reliable Recipe Viewer recipe copying to Crafting Cards
 - The Technology Guide and machine help now open with Patchouli and McJtyLib 10.0.6 or newer.
 
 26.1.2-7.0.4-fabric:
