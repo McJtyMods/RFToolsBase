@@ -1,3 +1,6 @@
+26.1.2-7.0.5:
+- Fixed a multiplayer security issue when editing Crafting Cards.
+
 26.1.2-7.0.4:
 - Fixed pasted XNet connectors ignoring their Enable on color settings
 - Added /rftoolsbase infuse to fully infuse the machine you are looking at in Creative mode

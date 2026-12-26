@@ -5,8 +5,6 @@ import mcjty.lib.network.PacketSendServerCommand;
 import mcjty.lib.typed.TypedMap;
 import mcjty.rftoolsbase.RFToolsBase;
 import mcjty.rftoolsbase.compat.jei.PacketSendRecipe;
-import mcjty.rftoolsbase.modules.crafting.network.PacketItemComponentsToServer;
-import mcjty.rftoolsbase.modules.crafting.network.PacketUpdateNBTItemCard;
 import mcjty.rftoolsbase.modules.filter.network.PacketUpdateFilter;
 import mcjty.rftoolsbase.modules.informationscreen.network.PacketGetMonitorLog;
 import mcjty.rftoolsbase.modules.informationscreen.network.PacketMonitorLogReady;
@@ -26,8 +24,6 @@ public class RFToolsBaseMessages {
                 .versioned("1.0")
                 .optional();
 
-        registrar.playToServer(PacketItemComponentsToServer.TYPE, PacketItemComponentsToServer.CODEC, PacketItemComponentsToServer::handle);
-        registrar.playToServer(PacketUpdateNBTItemCard.TYPE, PacketUpdateNBTItemCard.CODEC, PacketUpdateNBTItemCard::handle);
         registrar.playToServer(PacketSendRecipe.TYPE, PacketSendRecipe.CODEC, PacketSendRecipe::handle);
         registrar.playToServer(PacketGetMonitorLog.TYPE, PacketGetMonitorLog.CODEC, PacketGetMonitorLog::handle);
         registrar.playToServer(PacketUpdateFilter.TYPE, PacketUpdateFilter.CODEC, PacketUpdateFilter::handle);
