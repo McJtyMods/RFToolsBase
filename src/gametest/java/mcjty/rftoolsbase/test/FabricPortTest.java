@@ -5,6 +5,10 @@ import mcjty.lib.api.container.CapabilityContainerProvider;
 import mcjty.lib.api.container.DefaultContainerProvider;
 import mcjty.lib.client.AbstractDynamicBakedModel;
 import mcjty.lib.container.MenuTools;
+import mcjty.lib.varia.ItemStackList;
+import mcjty.rftoolsbase.modules.crafting.CraftingModule;
+import mcjty.rftoolsbase.modules.crafting.items.CraftingCardContainer;
+import mcjty.rftoolsbase.modules.crafting.items.CraftingCardItem;
 import mcjty.rftoolsbase.modules.infuser.MachineInfuserModule;
 import mcjty.rftoolsbase.modules.infuser.client.GuiMachineInfuser;
 import mcjty.rftoolsbase.modules.various.VariousModule;
@@ -30,9 +34,12 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -70,6 +77,7 @@ public class FabricPortTest implements FabricClientGameTest {
                 place(level, new BlockPos(16, -59, 0), WirelessRouterModule.ANTENNA_DISH.get(), player);
                 testEnergy(level);
                 testItems(level, player);
+                testCraftingCard(player);
                 testFluidRounding();
                 testFacadePersistence(level);
                 var fuel = ItemStorage.SIDED.find(level, GENERATOR, Direction.UP);
@@ -192,6 +200,52 @@ public class FabricPortTest implements FabricClientGameTest {
         check(decoded.state().equals(expected), "Legacy facade attachment preserves block properties");
         check(codec.parse(ops, codec.encodeStart(ops, decoded).getOrThrow()).getOrThrow().equals(decoded),
                 "Facade attachment round trip uses the 26.3 block-state format");
+    }
+
+    private static void testCraftingCard(ServerPlayer player) {
+        ItemStack original = player.getMainHandItem();
+        var previousMenu = player.containerMenu;
+        ItemStack card = new ItemStack(CraftingModule.CRAFTING_CARD.get(), 2);
+        Component name = Component.literal("My recipes");
+        card.set(DataComponents.CUSTOM_NAME, name);
+        player.setItemInHand(InteractionHand.MAIN_HAND, card);
+        var menu = new CraftingCardContainer(1, player.blockPosition(), player);
+        try {
+            player.containerMenu = menu;
+            ItemStack cursor = new ItemStack(Items.IRON_INGOT, 3);
+            menu.setCarried(cursor);
+            check(!menu.clickMenuButton(player, -1) && !menu.clickMenuButton(player, CraftingCardContainer.SLOT_OUT + 1),
+                    "Reject invalid card slots");
+            check(menu.clickMenuButton(player, CraftingCardContainer.SLOT_OUT), "Set a manual result");
+            check(menu.clickMenuButton(player, CraftingCardContainer.INPUT_SLOTS - 1), "Set the last input");
+            check(cursor.getCount() == 3, "Ghost slots never consume items");
+            cursor.shrink(1);
+            check(CraftingCardItem.getResult(card).getCount() == 3, "The result is a snapshot of the server cursor");
+            menu.setCarried(ItemStack.EMPTY);
+            check(menu.clickMenuButton(player, CraftingCardContainer.SLOT_OUT)
+                    && CraftingCardItem.getResult(card).isEmpty(), "Clear a manual result");
+
+            var recipe = ItemStackList.create(CraftingCardContainer.RECIPE_SLOTS);
+            recipe.set(1, new ItemStack(Items.OAK_LOG));
+            recipe.set(0, new ItemStack(Items.STONE));
+            menu.setGridContents(player, recipe);
+            check(CraftingCardItem.getResult(card).isEmpty(), "Reject mismatched recipe results");
+            recipe.set(0, new ItemStack(Items.OAK_PLANKS, 2));
+            recipe.get(0).set(DataComponents.CUSTOM_NAME, Component.literal("Preview"));
+            menu.setGridContents(player, recipe);
+            ItemStack output = CraftingCardItem.getResult(card);
+            check(output.is(Items.OAK_PLANKS) && output.getCount() == 4 && !output.has(DataComponents.CUSTOM_NAME),
+                    "Use the server recipe result");
+            check(card.getCount() == 2 && name.equals(card.get(DataComponents.CUSTOM_NAME)), "Keep unrelated card data");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            check(!menu.clickMenuButton(player, 0), "Reject a missing card");
+            player.setItemInHand(InteractionHand.MAIN_HAND, card);
+            player.containerMenu = previousMenu;
+            check(!menu.clickMenuButton(player, 0), "Reject edits after closing the menu");
+        } finally {
+            player.containerMenu = previousMenu;
+            player.setItemInHand(InteractionHand.MAIN_HAND, original);
+        }
     }
 
     private static void testItems(ServerLevel level, ServerPlayer player) {

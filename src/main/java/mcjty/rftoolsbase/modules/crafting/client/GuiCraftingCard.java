@@ -16,7 +16,6 @@ import mcjty.rftoolsbase.RFToolsBase;
 import mcjty.rftoolsbase.modules.crafting.CraftingModule;
 import mcjty.rftoolsbase.modules.crafting.items.CraftingCardContainer;
 import mcjty.rftoolsbase.modules.crafting.items.CraftingCardItem;
-import mcjty.rftoolsbase.modules.crafting.network.PacketItemComponentsToServer;
 import mcjty.rftoolsbase.setup.CommandHandler;
 import mcjty.rftoolsbase.setup.RFToolsBaseMessages;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -67,23 +66,6 @@ public class GuiCraftingCard extends GenericGuiContainer<GenericTileEntity, Craf
         toplevel.children(button(110, 57, 60, 14, "Update")
                 .tooltips("Update the item in the output", "slot to the recipe in the", "3x3 grid")
                 .event(() -> RFToolsBaseMessages.sendToServer(PacketSendServerCommand.create(RFToolsBase.MODID, CommandHandler.CMD_TESTRECIPE, TypedMap.EMPTY))));
-        // In 1.15 this no longer makes sense
-//        ToggleButton toggle = new ToggleButton(minecraft, this)
-//                .setCheckMarker(true)
-//                .setText("NBT")
-//                .setTooltips("Enable this if you want", "opcodes like 'get_ingredients'", "to strictly match on NBT")
-//                .setLayoutHint(110, 74, 60, 14);
-//        ItemStack heldItem = minecraft.player.getHeldItem(Hand.MAIN_HAND);
-//        if (!heldItem.isEmpty()) {
-//            toggle.setPressed(CraftingCardItem.isStrictNBT(heldItem));
-//        }
-//        toggle.addButtonEvent(parent -> {
-//            RFToolsBaseMessages.INSTANCE.sendToServer(new PacketUpdateNBTItemCard(
-//                    TypedMap.builder()
-//                            .put(new Key<>("strictnbt", Type.BOOLEAN), toggle.isPressed())
-//                            .build()));
-//        });
-//        toplevel.addChild(toggle);
 
         for (int y = 0 ; y < GRID_HEIGHT ; y++) {
             for (int x = 0 ; x < GRID_WIDTH ; x++) {
@@ -157,16 +139,7 @@ public class GuiCraftingCard extends GenericGuiContainer<GenericTileEntity, Craf
         return new BlockRenderEvent() {
             @Override
             public void select() {
-                ItemStack itemstack = menu.getCarried();
-//                ItemStack itemstack = minecraft.player.getInventory().getSelected();    // @todo 1.18 is this right? Was getCarried()
-                slots[idx].renderItem(itemstack);
-                ItemStackList stacks = getStacks();
-                if (!stacks.isEmpty()) {
-                    stacks.set(idx, itemstack);
-                    ItemStack cardItem = minecraft.player.getItemInHand(InteractionHand.MAIN_HAND);
-                    CraftingCardItem.putStacksInItem(cardItem, stacks);
-                    RFToolsBaseMessages.sendToServer(PacketItemComponentsToServer.create(cardItem));
-                }
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, idx);
             }
 
             @Override
