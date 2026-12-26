@@ -7,7 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -22,6 +21,7 @@ public class CraftingCardContainer extends GenericContainer {
     public static final int GRID_HEIGHT = 4;
     public static final int INPUT_SLOTS = GRID_WIDTH * GRID_HEIGHT;
     public static final int SLOT_OUT = INPUT_SLOTS;
+    public static final int RECIPE_SLOTS = 1 + 3 * 3;
 
     private final int cardIndex;
 
@@ -54,24 +54,43 @@ public class CraftingCardContainer extends GenericContainer {
         }
     }
 
+    @Override
+    public boolean stillValid(Player player) {
+        return player.getInventory().selected == cardIndex
+                && player.getMainHandItem().is(CraftingModule.CRAFTING_CARD.get());
+    }
+
+    private boolean canEdit(Player player) {
+        return !player.level().isClientSide() && player.containerMenu == this && !player.isSpectator() && stillValid(player);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int slot) {
+        if (!canEdit(player) || slot < 0 || slot > SLOT_OUT) {
+            return false;
+        }
+        // Both the input slots and the manual output slot are ghost copies of the server cursor.
+        ItemStack card = player.getMainHandItem();
+        ItemStackList stacks = CraftingCardItem.getStacksFromItem(card);
+        stacks.set(slot, getCarried().copy());
+        return CraftingCardItem.saveRecipe(player.level(), card, stacks);
+    }
+
     public void setGridContents(Player player, List<ItemStack> stacks) {
-        ItemStack craftingCard = player.getItemInHand(InteractionHand.MAIN_HAND);
-        ItemStackList s = ItemStackList.create(INPUT_SLOTS + 1);
-        int x = 0;
-        int y = 0;
-        for (int i = 0; i < stacks.size(); i++) {
-            if (i == 0) {
-                s.set(SLOT_OUT, stacks.get(i));
-            } else {
-                int slot = y * GRID_WIDTH + x;
-                s.set(slot, stacks.get(i));
-                x++;
-                if (x >= 3) {
-                    x = 0;
-                    y++;
-                }
+        if (!canEdit(player) || stacks.size() != RECIPE_SLOTS || stacks.get(0).isEmpty()) {
+            return;
+        }
+        // Recipe viewers suggest item types only. Never persist their counts or item data.
+        ItemStackList grid = ItemStackList.create(INPUT_SLOTS + 1);
+        for (int i = 0; i < RECIPE_SLOTS - 1; i++) {
+            ItemStack input = stacks.get(i + 1);
+            if (!input.isEmpty()) {
+                grid.set(i / 3 * GRID_WIDTH + i % 3, new ItemStack(input.getItem()));
             }
         }
-        CraftingCardItem.putStacksInItem(craftingCard, s);
+        CraftingCardItem.updateResult(player.level(), grid);
+        if (grid.get(SLOT_OUT).is(stacks.get(0).getItem())) {
+            CraftingCardItem.saveRecipe(player.level(), player.getMainHandItem(), grid);
+        }
     }
 }

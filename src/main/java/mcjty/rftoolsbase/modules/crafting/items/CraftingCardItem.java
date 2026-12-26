@@ -11,6 +11,7 @@ import mcjty.rftoolsbase.RFToolsBase;
 import mcjty.rftoolsbase.modules.crafting.CraftingModule;
 import mcjty.rftoolsbase.modules.crafting.data.CraftingCardData;
 import mcjty.rftoolsbase.tools.ManualHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -107,6 +108,11 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
 
     public static void testRecipe(Level world, ItemStack craftingCard) {
         ItemStackList stacks = getStacksFromItem(craftingCard);
+        updateResult(world, stacks);
+        saveRecipe(world, craftingCard, stacks);
+    }
+
+    static void updateResult(Level world, ItemStackList stacks) {
         List<ItemStack> list = new ArrayList<>(9);
         for (int y = 0 ; y < 3 ; y++) {
             for (int x = 0 ; x < 3 ; x++) {
@@ -122,7 +128,6 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
         } else {
             stacks.set(INPUT_SLOTS, ItemStack.EMPTY);
         }
-        putStacksInItem(craftingCard, stacks);
     }
 
     private static CraftingCardData defaultData() {
@@ -144,19 +149,18 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
         return stacks;
     }
 
+    static boolean saveRecipe(Level world, ItemStack craftingCard, ItemStackList stacks) {
+        CraftingCardData data = new CraftingCardData(List.copyOf(stacks));
+        var ops = world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        if (CraftingCardData.CODEC.encodeStart(ops, data).result().filter(CardDataLimits::accepts).isEmpty()) {
+            return false;
+        }
+        putStacksInItem(craftingCard, stacks);
+        return true;
+    }
+
     public static void putStacksInItem(ItemStack craftingCard, ItemStackList stacks) {
-        craftingCard.update(CraftingModule.ITEM_CRAFTINGCARD_DATA, defaultData(), data -> {
-            List<ItemStack> list = new ArrayList<>(data.stacks());
-            for (int i = 0 ; i < list.size() ; i++) {
-                if (i < stacks.size()) {
-                    list.set(i, stacks.get(i));
-                } else {
-                    list.add(ItemStack.EMPTY);
-                }
-            }
-            data = data.withStacks(list);
-            return data;
-        });
+        craftingCard.set(CraftingModule.ITEM_CRAFTINGCARD_DATA.get(), new CraftingCardData(List.copyOf(stacks)));
     }
 
     @Override
@@ -195,7 +199,7 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
 
     public static ItemStack getResult(ItemStack card) {
         CraftingCardData data = card.getOrDefault(CraftingModule.ITEM_CRAFTINGCARD_DATA, defaultData());
-        return data.stacks().get(SLOT_OUT);
+        return data.stacks().size() > SLOT_OUT ? data.stacks().get(SLOT_OUT) : ItemStack.EMPTY;
     }
 
     private static boolean isInGrid(int index) {
