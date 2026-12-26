@@ -5,8 +5,6 @@ import mcjty.lib.network.PacketSendServerCommand;
 import mcjty.lib.typed.TypedMap;
 import mcjty.rftoolsbase.RFToolsBase;
 import mcjty.rftoolsbase.compat.jei.PacketSendRecipe;
-import mcjty.rftoolsbase.modules.crafting.network.PacketItemComponentsToServer;
-import mcjty.rftoolsbase.modules.crafting.network.PacketUpdateNBTItemCard;
 import mcjty.rftoolsbase.modules.filter.network.PacketUpdateFilter;
 import mcjty.rftoolsbase.modules.informationscreen.network.PacketGetMonitorLog;
 import mcjty.rftoolsbase.modules.informationscreen.network.PacketMonitorLogReady;
@@ -16,10 +14,6 @@ import javax.annotation.Nonnull;
 
 public class RFToolsBaseMessages {
     public static void registerMessages() {
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(PacketItemComponentsToServer.TYPE, PacketItemComponentsToServer.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(PacketItemComponentsToServer.TYPE, (packet, context) -> packet.handle(new mcjty.lib.network.PayloadContext(context.player(), context.server())));
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(PacketUpdateNBTItemCard.TYPE, PacketUpdateNBTItemCard.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(PacketUpdateNBTItemCard.TYPE, (packet, context) -> packet.handle(new mcjty.lib.network.PayloadContext(context.player(), context.server())));
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(PacketSendRecipe.TYPE, PacketSendRecipe.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(PacketSendRecipe.TYPE, (packet, context) -> packet.handle(new mcjty.lib.network.PayloadContext(context.player(), context.server())));
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(PacketGetMonitorLog.TYPE, PacketGetMonitorLog.CODEC);
