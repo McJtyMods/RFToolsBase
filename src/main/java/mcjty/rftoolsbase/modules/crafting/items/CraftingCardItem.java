@@ -112,6 +112,11 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
 
     public static void testRecipe(Level world, ItemStack craftingCard) {
         ItemStackList stacks = getStacksFromItem(craftingCard);
+        updateResult(world, stacks);
+        putStacksInItem(craftingCard, stacks);
+    }
+
+    static void updateResult(Level world, ItemStackList stacks) {
         for (int y = 0 ; y < 3 ; y++) {
             for (int x = 0 ; x < 3 ; x++) {
                 int idx = y*3+x;
@@ -126,14 +131,16 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
         } else {
             stacks.set(INPUT_SLOTS, ItemStack.EMPTY);
         }
-        putStacksInItem(craftingCard, stacks);
     }
 
     public static ItemStackList getStacksFromItem(ItemStack craftingCard) {
-        CompoundTag tagCompound = craftingCard.getOrCreateTag();
+        CompoundTag tagCompound = craftingCard.getTag();
         ItemStackList stacks = ItemStackList.create(INPUT_SLOTS+1);
+        if (tagCompound == null) {
+            return stacks;
+        }
         ListTag bufferTagList = tagCompound.getList("Items", Tag.TAG_COMPOUND);
-        for (int i = 0 ; i < bufferTagList.size() ; i++) {
+        for (int i = 0 ; i < Math.min(stacks.size(), bufferTagList.size()) ; i++) {
             CompoundTag nbtTagCompound = bufferTagList.getCompound(i);
             stacks.set(i, ItemStack.of(nbtTagCompound));
         }
@@ -141,7 +148,13 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
     }
 
     public static void putStacksInItem(ItemStack craftingCard, ItemStackList stacks) {
-        CompoundTag tagCompound = craftingCard.getOrCreateTag();
+        saveRecipe(craftingCard, stacks);
+    }
+
+    static boolean saveRecipe(ItemStack craftingCard, ItemStackList stacks) {
+        if (stacks.size() != INPUT_SLOTS + 1) {
+            return false;
+        }
         ListTag bufferTagList = new ListTag();
         for (ItemStack stack : stacks) {
             CompoundTag nbtTagCompound = new CompoundTag();
@@ -150,7 +163,11 @@ public class CraftingCardItem extends Item implements ITooltipSettings {
             }
             bufferTagList.add(nbtTagCompound);
         }
-        tagCompound.put("Items", bufferTagList);
+        if (!CardDataLimits.accepts(bufferTagList)) {
+            return false;
+        }
+        craftingCard.getOrCreateTag().put("Items", bufferTagList);
+        return true;
     }
 
     @Override
